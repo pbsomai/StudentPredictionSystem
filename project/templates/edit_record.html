@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Edit Record</title>
+
+<style>
+body{
+    font-family:Segoe UI;
+    background:#f4f7fb;
+    padding:40px;
+}
+
+.card{
+    background:white;
+    max-width:500px;
+    margin:auto;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0 15px;
+    border-radius:6px;
+    border:1px solid #ddd;
+}
+
+button{
+    background:#28a745;
+    color:white;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+a{
+    display:block;
+    margin-top:15px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Edit Prediction Record</h2>
+
+<form method="POST">
+
+    Study Hours
+    <input name="study" value="{{record['study']}}" required>
+
+    Attendance
+    <input name="attendance" value="{{record['attendance']}}" required>
+
+    Assignment
+    <input name="assignment" value="{{record['assignment']}}" required>
+
+    Previous Marks
+    <input name="previous" value="{{record['previous']}}" required>
+
+    <!-- Single button: Predict & Update -->
+    <button type="submit">
+        Predict & Update
+    </button>
+
+</form>
+
+<a href="/admin">⬅ Back to Admin</a>
+</div>
+
+</body>
+</html>

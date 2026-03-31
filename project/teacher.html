@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Dashboard</title>
+    <style>
+        body {font-family: Arial, sans-serif; padding: 20px;}
+        table {border-collapse: collapse; width: 100%;}
+        th, td {padding: 10px; border: 1px solid #ccc; text-align: center;}
+        th {background: #4facfe; color: white;}
+    </style>
+</head>
+<body>
+    <h2>Welcome, {{ session['user'] }} (Teacher)</h2>
+    <a href="{{ url_for('logout') }}">Logout</a>
+    <h3>All Student Records</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Study</th>
+            <th>Attendance</th>
+            <th>Assignment</th>
+            <th>Previous</th>
+            <th>Result</th>
+        </tr>
+        {% for r in records %}
+        <tr>
+            <td>{{ r['id'] }}</td>
+            <td>{{ r['user'] }}</td>
+            <td>{{ r['study'] }}</td>
+            <td>{{ r['attendance'] }}</td>
+            <td>{{ r['assignment'] }}</td>
+            <td>{{ r['previous'] }}</td>
+            <td>{{ r['result'] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

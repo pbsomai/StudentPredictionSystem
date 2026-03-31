@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        *{margin:0; padding:0; box-sizing:border-box;}
+        body{font-family:'Segoe UI', sans-serif; background:#f4f7fb; display:flex;}
+
+        /* Sidebar */
+        .sidebar{
+            width:230px; min-height:100vh;
+            background:linear-gradient(135deg,#4facfe,#00c6ff);
+            color:white; padding:25px 20px;
+        }
+        .sidebar h2{margin-bottom:35px;}
+        .sidebar a{
+            display:block; text-decoration:none; color:white;
+            margin:10px 0; padding:10px; border-radius:8px; transition:0.3s;
+        }
+        .sidebar a:hover{background:rgba(255,255,255,0.25);}
+
+        /* Main */
+        .main{flex:1; padding:30px;}
+        h2{margin-bottom:20px;}
+        .card{background:white; padding:20px; margin-bottom:25px; border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.08);}
+        table{width:100%; border-collapse:collapse; margin-top:10px;}
+        th, td{padding:10px; text-align:center; border-bottom:1px solid #eee;}
+        th{background:#4facfe; color:white;}
+        tr:hover{background:#f1f9ff;}
+        .btn{padding:6px 12px; border-radius:6px; text-decoration:none; color:white; font-size:13px; margin:2px; display:inline-block;}
+        .edit{background:#28a745;}
+        .delete{background:#dc3545;}
+        .verify{background:#ffa500;}
+        .report-btn{background:#007bff;}
+        input{padding:8px; margin:6px 5px; border-radius:6px; border:1px solid #ccc;}
+        button{padding:8px 15px; border:none; background:#4facfe; color:white; border-radius:6px; cursor:pointer;}
+        button:hover{background:#2e8fff;}
+        .summary p{margin:6px 0;}
+        @media(max-width:768px){body{flex-direction:column;} .sidebar{width:100%; min-height:auto;}}
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Admin Panel</h2>
+    <a href="/admin">Dashboard</a>
+    <a href="/report">Reports</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<div class="main">
+    <h2>Admin Dashboard</h2>
+
+    {% if prediction %}
+    <div class="card">
+        <h3>Latest Prediction: {{ prediction }}</h3>
+    </div>
+    {% endif %}
+
+    <!-- Manual Prediction -->
+    <div class="card">
+        <h3>Manual Prediction</h3>
+        <form method="POST">
+            <input type="number" step="any" name="study" placeholder="Study Hours" required>
+            <input type="number" step="any" name="attendance" placeholder="Attendance %" required>
+            <input type="number" step="any" name="assignment" placeholder="Assignment Score" required>
+            <input type="number" step="any" name="previous" placeholder="Previous Marks" required>
+            <button type="submit">Predict</button>
+        </form>
+    </div>
+
+    <!-- Pending Admin Verification -->
+    {% if pending_admins %}
+    <div class="card">
+        <h3>Pending Admin Approvals</h3>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Action</th>
+            </tr>
+            {% for u in pending_admins %}
+            <tr>
+                <td>{{ u["id"] }}</td>
+                <td>{{ u["username"] }}</td>
+                <td>
+                    <form method="POST" action="/verify_admin/{{u['id']}}" style="display:inline;">
+                        <button type="submit" class="btn verify" onclick="return confirm('Verify this admin?')">Verify</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Users Table -->
+    <div class="card">
+        <h3>Users</h3>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Verified</th>
+                <th>Action</th>
+            </tr>
+            {% for u in users %}
+            <tr>
+                <td>{{ u["id"] }}</td>
+                <td>{{ u["username"] }}</td>
+                <td>{{ u["role"] }}</td>
+                <td>{{ 'Yes' if u['verified'] else 'No' }}</td>
+                <td>
+                    <a class="btn edit" href="/edit_user/{{u['id']}}">Edit</a>
+                    <form method="POST" action="/delete_user/{{u['id']}}" style="display:inline;">
+                        <button type="submit" class="btn delete" onclick="return confirm('Delete this user?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Prediction Records -->
+    <div class="card">
+        <h3>Prediction Records</h3>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Study</th>
+                <th>Attendance</th>
+                <th>Assignment</th>
+                <th>Previous</th>
+                <th>Result</th>
+                <th>Action</th>
+            </tr>
+            {% for r in records %}
+            <tr>
+                <td>{{ r["id"] }}</td>
+                <td>{{ r["user"] }}</td>
+                <td>{{ r["study"] }}</td>
+                <td>{{ r["attendance"] }}</td>
+                <td>{{ r["assignment"] }}</td>
+                <td>{{ r["previous"] }}</td>
+                <td><strong>{{ r["result"] }}</strong></td>
+                <td>
+                    <a class="btn edit" href="/edit_record/{{r['id']}}">Edit</a>
+                    <form method="POST" action="/delete_record/{{r['id']}}" style="display:inline;">
+                        <button type="submit" class="btn delete" onclick="return confirm('Delete this record?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Summary -->
+    <div class="card summary">
+        <h3>Summary Report</h3>
+        <p>Total Records: <strong>{{ total_records }}</strong></p>
+        <p>Average Study Hours: {{ avg_study }}</p>
+        <p>Average Attendance: {{ avg_attendance }}</p>
+        <p>Average Assignment: {{ avg_assignment }}</p>
+        <p>Average Previous Marks: {{ avg_previous }}</p>
+        <p>Average Result: <strong>{{ avg_result }}</strong></p>
+        <br>
+        <a class="btn report-btn" href="/report">View Full Report</a>
+    </div>
+</div>
+
+</body>
+</html>

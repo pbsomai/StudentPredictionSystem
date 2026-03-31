@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Prediction Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ======= Base Styles ======= */
+        * {margin:0; padding:0; box-sizing:border-box;}
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* Dashboard Container */
+        .dashboard {
+            max-width: 1400px;
+            margin: 40px auto;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Typography */
+        h2 {
+            color: #1f2937;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        h3 {
+            color: #374151;
+            font-size: 1.3rem;
+            margin: 25px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h4 {
+            color: #4b5563;
+            margin: 20px 0 10px;
+            font-size: 1.1rem;
+        }
+
+        /* Form Elements */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4b5563;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 4px rgba(79,172,254,0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79,172,254,0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Result Card */
+        .result-card {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #e8f5ff 0%, #d1e9ff 100%);
+            border: 2px solid #4facfe;
+        }
+        
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(79,172,254,0.3);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .result-title {
+            font-size: 1.2rem;
+            color: #1f2937;
+            font-weight: 600;
+        }
+        
+        .result-value {
+            background: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            color: #4facfe;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* Recommendation Box */
+        .recommendation-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            background: white;
+            border-left: 5px solid #4facfe;
+        }
+        
+        .recommendation-box h4 {
+            color: #1f2937;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .recommendation-box p {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        /* Study Tips */
+        .study-tips {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .tip-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        .tip-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .tip-card i {
+            font-size: 2rem;
+            color: #4facfe;
+            margin-bottom: 10px;
+        }
+        
+        .tip-card h5 {
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .tip-card p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed #4facfe;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            background: #f8faff;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            background: #f0f5ff;
+            border-color: #00f2fe;
+            transform: translateY(-2px);
+        }
+        
+        .upload-area i {
+            font-size: 4rem;
+            color: #4facfe;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area h4 {
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        
+        .upload-area p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin: 20px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #edf2f7;
+            color: #4a5568;
+        }
+        
+        tr:hover td {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 40px;
+            background: white;
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+        
+        .empty-state i {
+            font-size: 5rem;
+            color: #9ca3af;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            color: #374151;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state .info-message {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+            text-align: center;
+            min-width: 80px;
+        }
+        
+        .badge-excellent {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .badge-good {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .badge-average {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .badge-below {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+        
+        .badge-risk {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            color: #4facfe;
+            margin-bottom: 15px;
+        }
+        
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        
+        .stat-trend {
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .trend-up { color: #10b981; }
+        .trend-down { color: #ef4444; }
+        .trend-stable { color: #6b7280; }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        /* Report Section */
+        .report-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #4facfe;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .report-title {
+            font-size: 1.8rem;
+            color: #1f2937;
+            font-weight: 700;
+        }
+        
+        .report-date {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        .chart-box {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        canvas {
+            max-height: 300px;
+            width: 100% !important;
+        }
+
+        /* Navigation Links */
+        .nav-links {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: #f3f4f6;
+            color: #4b5563;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-link:hover {
+            background: #4facfe;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .nav-link.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Role Badge */
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-left: 10px;
+        }
+        
+        .role-teacher { background: #4facfe; color: white; }
+        .role-student { background: #10b981; color: white; }
+        .role-admin { background: #f59e0b; color: white; }
+        
+        .student-badge {
+            background: #10b981;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0.2in;
+            }
+            
+            .dashboard {
+                max-width: 100%;
+                margin: 0;
+                padding: 20px;
+                background: white;
+                box-shadow: none;
+                border: none;
+            }
+            
+            .no-print, form, button, .nav-links, .action-buttons, .upload-area {
+                display: none !important;
+            }
+            
+            .print-only {
+                display: block !important;
+            }
+            
+            table {
+                border-collapse: collapse;
+                width: 100%;
+            }
+            
+            th {
+                background: #f3f4f6 !important;
+                color: #111827 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            td, th {
+                border: 1px solid #e5e7eb;
+                padding: 8px;
+            }
+            
+            .badge {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard {
+                padding: 20px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .name-input-container {
+                flex-direction: column;
+            }
+            
+            .name-input-container button {
+                width: 100%;
+            }
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 10px 20px rgba(79,172,254,0.3);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .welcome-banner .welcome-text {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .welcome-banner .welcome-text i {
+            font-size: 2.5rem;
+        }
+        
+        .welcome-banner .welcome-text h3 {
+            color: white;
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .welcome-banner .welcome-text p {
+            color: rgba(255,255,255,0.9);
+            margin-top: 5px;
+        }
+        
+        .welcome-banner .student-badge {
+            background: white;
+            color: #4facfe;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Name Input Row */
+        .name-input-row {
+            background: #f0f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #4facfe;
+        }
+        
+        .name-input-row label {
+            color: #1f2937;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .name-input-row .name-input-container {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .name-input-row .name-input-container input {
+            flex: 1;
+            border: 2px solid #4facfe;
+        }
+        
+        .name-input-row .name-input-container button {
+            width: auto;
+            padding: 14px 30px;
+            background: #10b981;
+        }
+        
+        .name-input-row .name-input-container button:hover {
+            background: #059669;
+        }
+        
+        .name-display {
+            background: white;
+            border-radius: 10px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #4facfe;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .name-display .name-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .name-display .name-info i {
+            color: #4facfe;
+            font-size: 1.5rem;
+        }
+        
+        .name-display .name-info span {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .name-display .edit-name-btn {
+            background: #f3f4f6;
+            color: #4b5563;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .name-display .edit-name-btn:hover {
+            background: #4facfe;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard" id="dashboard-content">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Header -->
+    <h2>
+        <i class="fas fa-chart-line"></i> Student Prediction Dashboard
+        {% if role == 'teacher' %}
+            <span class="role-badge role-teacher">Teacher</span>
+        {% elif role == 'student' %}
+            <span class="role-badge role-student">Student</span>
+        {% elif role == 'admin' %}
+            <span class="role-badge role-admin">Admin</span>
+        {% endif %}
+    </h2>
+
+    <!-- Welcome Banner for Students -->
+    {% if role == 'student' and session.get('student_name') %}
+    <div class="welcome-banner">
+        <div class="welcome-text">
+            <i class="fas fa-user-graduate"></i>
+            <div>
+                <h3>Welcome back, {{ session.get('student_name') }}!</h3>
+                <p>Ready to check your academic performance?</p>
+            </div>
+        </div>
+        <div class="student-badge">
+            <i class="fas fa-id-card"></i>
+            Student ID: {{ session.get('user', 'N/A') }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Student Name Input Section -->
+    {% if role == 'student' %}
+    <div class="name-input-row" id="nameSection">
+        {% if not session.get('student_name') %}
+        <label><i class="fas fa-user"></i> Enter Your Name to Begin</label>
+        <div class="name-input-container">
+            <input type="text" id="studentNameInput" placeholder="e.g., John Doe" maxlength="100">
+            <button type="button" onclick="saveStudentName()"><i class="fas fa-save"></i> Save Name</button>
+        </div>
+        <p style="color: #6b7280; font-size: 0.85rem; margin-top: 10px;">
+            <i class="fas fa-info-circle"></i> Your name will be displayed with your predictions
+        </p>
+        {% else %}
+        <div class="name-display">
+            <div class="name-info">
+                <i class="fas fa-user-circle"></i>
+                <span>Student: <strong>{{ session.get('student_name') }}</strong></span>
+            </div>
+            <button type="button" class="edit-name-btn" onclick="editStudentName()">
+                <i class="fas fa-edit"></i> Change Name
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+    function saveStudentName() {
+        const name = document.getElementById('studentNameInput').value.trim();
+        if (name.length < 2) {
+            alert('Please enter a valid name (at least 2 characters)');
+            return;
+        }
+        
+        // Send name to server via fetch
+        fetch('/set-student-name', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ name: name })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload(); // Reload to show updated name
+            } else {
+                alert('Error saving name. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error saving name. Please try again.');
+        });
+    }
+
+    function editStudentName() {
+        const nameSection = document.getElementById('nameSection');
+        const currentName = "{{ session.get('student_name', '') }}";
+        nameSection.innerHTML = `
+            <label><i class="fas fa-user"></i> Update Your Name</label>
+            <div class="name-input-container">
+                <input type="text" id="studentNameInput" placeholder="e.g., John Doe" value="${currentName}" maxlength="100">
+                <button type="button" onclick="saveStudentName()"><i class="fas fa-save"></i> Update Name</button>
+            </div>
+            <p style="color: #6b7280; font-size: 0.85rem; margin-top: 10px;">
+                <i class="fas fa-info-circle"></i> Your name will be updated in future predictions
+            </p>
+        `;
+    }
+    </script>
+    {% endif %}
+
+    <!-- Student Statistics - Only show if student has data -->
+    {% if role == 'student' and total_records > 0 %}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-database"></i></div>
+            <div class="stat-label">Total Predictions</div>
+            <div class="stat-number">{{ total_records }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-label">Average Result</div>
+            <div class="stat-number">{{ avg_result }}%</div>
+            {% if trend %}
+            <div class="stat-trend trend-{{ trend }}">
+                <i class="fas fa-arrow-{% if trend == 'up' %}up{% elif trend == 'down' %}down{% else %}right{% endif %}"></i>
+                vs average
+            </div>
+            {% endif %}
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+            <div class="stat-label">Best Result</div>
+            <div class="stat-number">{{ max_result }}%</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-label">Latest</div>
+            <div class="stat-number">{{ latest.result if latest else 'N/A' }}%</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Student Prediction Form (Visible to both students and teachers) -->
+    {% if role == 'student' or role == 'teacher' %}
+    <!-- Single Prediction Form -->
+    <div class="result-card">
+        <div class="result-header">
+            <span class="result-title"><i class="fas fa-magic"></i> 
+                {% if role == 'student' %}Predict Your Result{% else %}Single Prediction{% endif %}
+            </span>
+            {% if role == 'student' and session.get('student_name') %}
+            <span class="student-badge">{{ session.get('student_name') }}</span>
+            {% endif %}
+        </div>
+        <form method="POST" action="{{ url_for('dashboard') }}" id="singlePredictionForm">
+            <!-- Hidden field to pass student name -->
+            {% if role == 'student' and session.get('student_name') %}
+            <input type="hidden" name="student_name" value="{{ session.get('student_name') }}">
+            {% endif %}
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <label><i class="fas fa-clock"></i> Study Hours (0-24)</label>
+                    <input type="number" step="0.1" min="0" max="24" name="study" placeholder="e.g., 5.5" value="{{ request.form.get('study', '') }}" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-calendar-check"></i> Attendance % (0-100)</label>
+                    <input type="number" step="0.1" min="0" max="100" name="attendance" placeholder="e.g., 85" value="{{ request.form.get('attendance', '') }}" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-tasks"></i> Assignment Score (0-100)</label>
+                    <input type="number" step="0.1" min="0" max="100" name="assignment" placeholder="e.g., 75" value="{{ request.form.get('assignment', '') }}" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-history"></i> Previous Marks (0-100)</label>
+                    <input type="number" step="0.1" min="0" max="100" name="previous" placeholder="e.g., 70" value="{{ request.form.get('previous', '') }}" required>
+                </div>
+            </div>
+            <button type="submit"><i class="fas fa-calculator"></i> Predict Result</button>
+        </form>
+
+        <!-- Prediction Result Display -->
+        {% if prediction %}
+        <div class="result-card" id="single-result" style="margin-top: 20px;">
+            <div class="result-header">
+                <span class="result-title"><i class="fas fa-robot"></i> Your Predicted Result</span>
+                <span class="result-value">{{ prediction }}%</span>
+            </div>
+            {% if role == 'student' and session.get('student_name') %}
+            <div style="text-align: right; margin-bottom: 10px; color: #4b5563;">
+                <i class="fas fa-user"></i> Student: <strong>{{ session.get('student_name') }}</strong>
+            </div>
+            {% endif %}
+            <div class="result-details">
+                <div class="detail-item">
+                    <span>Study Hours:</span>
+                    <strong>{{ request.form.get('study','N/A') }}</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Attendance:</span>
+                    <strong>{{ request.form.get('attendance','N/A') }}%</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Assignment:</span>
+                    <strong>{{ request.form.get('assignment','N/A') }}/100</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Previous Marks:</span>
+                    <strong>{{ request.form.get('previous','N/A') }}%</strong>
+                </div>
+            </div>
+            
+            <!-- Performance Category Badge -->
+            <div style="text-align: center; margin: 15px 0;">
+                {% set pred_float = prediction|float %}
+                {% if pred_float >= 75 %}
+                    <span class="badge badge-excellent" style="font-size: 1rem; padding: 10px 25px;">EXCELLENT</span>
+                {% elif pred_float >= 60 %}
+                    <span class="badge badge-good" style="font-size: 1rem; padding: 10px 25px;">GOOD</span>
+                {% elif pred_float >= 50 %}
+                    <span class="badge badge-average" style="font-size: 1rem; padding: 10px 25px;">AVERAGE</span>
+                {% elif pred_float >= 40 %}
+                    <span class="badge badge-below" style="font-size: 1rem; padding: 10px 25px;">BELOW AVERAGE</span>
+                {% else %}
+                    <span class="badge badge-risk" style="font-size: 1rem; padding: 10px 25px;">AT RISK</span>
+                {% endif %}
+            </div>
+            
+            <!-- Recommendation Box -->
+            <div class="recommendation-box">
+                <h4><i class="fas fa-lightbulb"></i> Personalized Recommendation</h4>
+                <p>{{ prediction|get_performance_message }}</p>
+            </div>
+            
+            <!-- Study Tips based on performance -->
+            <div class="study-tips">
+                {% if pred_float >= 75 %}
+                <div class="tip-card">
+                    <i class="fas fa-rocket"></i>
+                    <h5>Challenge Yourself</h5>
+                    <p>Consider advanced topics and help peers who are struggling.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-book"></i>
+                    <h5>Maintain Consistency</h5>
+                    <p>Keep up your excellent study habits and attendance.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-trophy"></i>
+                    <h5>Aim Higher</h5>
+                    <p>Set goals for even better performance in exams.</p>
+                </div>
+                {% elif pred_float >= 60 %}
+                <div class="tip-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h5>Increase Study Hours</h5>
+                    <p>Add 1-2 more study hours daily to reach excellence.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-users"></i>
+                    <h5>Group Study</h5>
+                    <p>Join study groups to deepen understanding.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-pencil-alt"></i>
+                    <h5>Practice More</h5>
+                    <p>Solve additional practice problems and past papers.</p>
+                </div>
+                {% elif pred_float >= 50 %}
+                <div class="tip-card">
+                    <i class="fas fa-clock"></i>
+                    <h5>Time Management</h5>
+                    <p>Create a structured study schedule and stick to it.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-question-circle"></i>
+                    <h5>Ask for Help</h5>
+                    <p>Don't hesitate to ask teachers or tutors for clarification.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-video"></i>
+                    <h5>Use Resources</h5>
+                    <p>Watch tutorial videos and use online learning materials.</p>
+                </div>
+                {% elif pred_float >= 40 %}
+                <div class="tip-card">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h5>Urgent: Meet Teacher</h5>
+                    <p>Schedule a meeting with your teacher for guidance.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h5>Daily Study Plan</h5>
+                    <p>Study at least 4-5 hours daily with focused sessions.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-notes-medical"></i>
+                    <h5>Address Weak Areas</h5>
+                    <p>Identify and focus on subjects where you struggle.</p>
+                </div>
+                {% else %}
+                <div class="tip-card">
+                    <i class="fas fa-ambulance"></i>
+                    <h5>Immediate Action Needed</h5>
+                    <p>Contact academic counselor right away for support.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-user-graduate"></i>
+                    <h5>One-on-One Tutoring</h5>
+                    <p>Consider private tutoring for personalized attention.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-heartbeat"></i>
+                    <h5>Stay Motivated</h5>
+                    <p>Set small achievable goals to build confidence.</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="action-buttons">
+                <button type="button" class="action-btn btn-primary" onclick="savePredictionTXT()">
+                    <i class="fas fa-save"></i> Save Report
+                </button>
+                <button type="button" class="action-btn btn-success" onclick="downloadProfessionalPDF('single')">
+                    <i class="fas fa-file-pdf"></i> Download PDF
+                </button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Teacher Features (Bulk Upload - Only for teachers) -->
+    {% if role == 'teacher' %}
+    <!-- Bulk Upload -->
+    <div class="result-card" style="margin-top: 30px;">
+        <div class="result-header">
+            <span class="result-title"><i class="fas fa-cloud-upload-alt"></i> Bulk Upload CSV</span>
+        </div>
+        <form method="POST" action="{{ url_for('dashboard') }}" enctype="multipart/form-data" id="bulkUploadForm">
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-file-csv"></i>
+                <h4>Click to upload or drag and drop</h4>
+                <input type="file" id="fileInput" name="file" accept=".csv" required style="display: none;">
+                <p>CSV must have columns: Name, study_hours, attendance, assignment, previous_marks</p>
+                <p style="font-size: 0.8rem; color: #9ca3af; margin-top: 10px;">
+                    <i class="fas fa-info-circle"></i> Name column is optional
+                </p>
+            </div>
+            <button type="submit"><i class="fas fa-upload"></i> Upload & Predict</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Bulk Results Table -->
+    {% if bulk_data_with_names and bulk_data_with_names|length > 0 %}
+    <div class="report-section" id="bulk-results">
+        <div class="report-header">
+            <div>
+                <div class="report-title">
+                    <i class="fas fa-table"></i> Bulk Prediction Results
+                </div>
+                <div class="report-date">
+                    Generated: <span id="report-date">{{ current_time.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                </div>
+            </div>
+            <div class="action-buttons no-print">
+                <button type="button" class="action-btn btn-primary" onclick="downloadBulkCSV()">
+                    <i class="fas fa-file-csv"></i> CSV
+                </button>
+                <button type="button" class="action-btn btn-success" onclick="downloadBulkExcel()">
+                    <i class="fas fa-file-excel"></i> Excel
+                </button>
+                <button type="button" class="action-btn btn-danger" onclick="downloadBulkPDF()">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </button>
+                <button type="button" class="action-btn btn-warning" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics Summary -->
+        {% set total = bulk_data_with_names|length %}
+        {% set excellent = bulk_data_with_names|selectattr('prediction', '>=', 75)|list|length %}
+        {% set good = bulk_data_with_names|selectattr('prediction', '>=', 60)|selectattr('prediction', '<', 75)|list|length %}
+        {% set average = bulk_data_with_names|selectattr('prediction', '>=', 50)|selectattr('prediction', '<', 60)|list|length %}
+        {% set below = bulk_data_with_names|selectattr('prediction', '>=', 40)|selectattr('prediction', '<', 50)|list|length %}
+        {% set risk = bulk_data_with_names|selectattr('prediction', '<', 40)|list|length %}
+        
+        {% set avg_score = (bulk_data_with_names|sum(attribute='prediction') / total)|round(2) %}
+        {% set max_score = bulk_data_with_names|map(attribute='prediction')|max %}
+        {% set min_score = bulk_data_with_names|map(attribute='prediction')|min %}
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-label">Total Students</div>
+                <div class="stat-number">{{ total }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-label">Average Score</div>
+                <div class="stat-number">{{ avg_score }}%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+                <div class="stat-label">Highest Score</div>
+                <div class="stat-number">{{ max_score }}%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="stat-label">At Risk</div>
+                <div class="stat-number" style="color: {% if risk > 0 %}#dc2626{% else %}#10b981{% endif %};">{{ risk }}</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-container no-print">
+            <div class="chart-box">
+                <h4><i class="fas fa-chart-pie"></i> Performance Distribution</h4>
+                <canvas id="performanceChart"></canvas>
+            </div>
+            <div class="chart-box">
+                <h4><i class="fas fa-chart-bar"></i> Score Distribution</h4>
+                <canvas id="scoreChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Performance Summary -->
+        <div style="margin: 20px 0;">
+            <h4><i class="fas fa-chart-simple"></i> Performance Summary</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px;">
+                <div style="background: #d1fae5; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 0.8rem; color: #065f46;">EXCELLENT (75%+)</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #065f46;">{{ excellent }}</div>
+                    <div style="font-size: 0.8rem;">{{ (excellent/total*100)|round(1) }}%</div>
+                </div>
+                <div style="background: #dbeafe; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 0.8rem; color: #1e40af;">GOOD (60-74%)</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #1e40af;">{{ good }}</div>
+                    <div style="font-size: 0.8rem;">{{ (good/total*100)|round(1) }}%</div>
+                </div>
+                <div style="background: #fef3c7; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 0.8rem; color: #92400e;">AVERAGE (50-59%)</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #92400e;">{{ average }}</div>
+                    <div style="font-size: 0.8rem;">{{ (average/total*100)|round(1) }}%</div>
+                </div>
+                <div style="background: #fed7aa; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 0.8rem; color: #9a3412;">BELOW AVG (40-49%)</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #9a3412;">{{ below }}</div>
+                    <div style="font-size: 0.8rem;">{{ (below/total*100)|round(1) }}%</div>
+                </div>
+                <div style="background: #fee2e2; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 0.8rem; color: #991b1b;">AT RISK (<40%)</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #991b1b;">{{ risk }}</div>
+                    <div style="font-size: 0.8rem;">{{ (risk/total*100)|round(1) }}%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Study Hrs</th>
+                        <th>Attendance</th>
+                        <th>Assignment</th>
+                        <th>Previous</th>
+                        <th>Prediction</th>
+                        <th>Status</th>
+                    </thead>
+                <tbody>
+                    {% for row in bulk_data_with_names %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ row.name if row.name else 'N/A' }}</strong></td>
+                        <td>{{ row.study_hours }}</td>
+                        <td>{{ row.attendance }}%</td>
+                        <td>{{ row.assignment }}/100</td>
+                        <td>{{ row.previous_marks }}%</td>
+                        <td><strong>{{ "%.2f"|format(row.prediction|float) }}%</strong></td>
+                        <td>
+                            {% set pred = row.prediction|float %}
+                            {% if pred >= 75 %}
+                                <span class="badge badge-excellent">Excellent</span>
+                            {% elif pred >= 60 %}
+                                <span class="badge badge-good">Good</span>
+                            {% elif pred >= 50 %}
+                                <span class="badge badge-average">Average</span>
+                            {% elif pred >= 40 %}
+                                <span class="badge badge-below">Below Avg</span>
+                            {% else %}
+                                <span class="badge badge-risk">At Risk</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+    // Initialize charts with safe data handling
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if bulk_data_with_names and bulk_data_with_names|length > 0 %}
+        // Calculate statistics safely
+        const data = {{ bulk_data_with_names|tojson|safe }};
+        
+        if (data && data.length > 0) {
+            // Calculate categories
+            const excellent = data.filter(r => r.prediction >= 75).length;
+            const good = data.filter(r => r.prediction >= 60 && r.prediction < 75).length;
+            const average = data.filter(r => r.prediction >= 50 && r.prediction < 60).length;
+            const below = data.filter(r => r.prediction >= 40 && r.prediction < 50).length;
+            const risk = data.filter(r => r.prediction < 40).length;
+            
+            // Performance Distribution Chart
+            const perfCtx = document.getElementById('performanceChart');
+            if (perfCtx) {
+                new Chart(perfCtx.getContext('2d'), {
+                    type: 'pie',
+                    data: {
+                        labels: ['Excellent (75%+)', 'Good (60-74%)', 'Average (50-59%)', 'Below Avg (40-49%)', 'At Risk (<40%)'],
+                        datasets: [{
+                            data: [excellent, good, average, below, risk],
+                            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#f97316', '#ef4444'],
+                            borderWidth: 2,
+                            borderColor: 'white'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((context.raw / total) * 100).toFixed(1);
+                                        return `${context.label}: ${context.raw} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Score Distribution Chart
+            const scoreCtx = document.getElementById('scoreChart');
+            if (scoreCtx) {
+                const ranges = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+                data.forEach(row => {
+                    const score = Math.floor(row.prediction / 10);
+                    if (score >= 0 && score <= 9) {
+                        ranges[score]++;
+                    }
+                });
+                
+                new Chart(scoreCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['0-10', '11-20', '21-30', '31-40', '41-50', '51-60', '61-70', '71-80', '81-90', '91-100'],
+                        datasets: [{
+                            label: 'Number of Students',
+                            data: ranges,
+                            backgroundColor: '#4facfe',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                        }
+                    }
+                });
+            }
+        }
+        {% endif %}
+    });
+    </script>
+    {% endif %}
+
+    <!-- Student Empty State - Show when student has no predictions in history -->
+    {% if role == 'student' and total_records == 0 and not prediction %}
+    <div class="empty-state">
+        <i class="fas fa-chart-line"></i>
+        <h3>No Prediction History Yet</h3>
+        <p>You haven't saved any predictions. Use the form above to predict your result!</p>
+        <div class="info-message">
+            <i class="fas fa-info-circle"></i>
+            <p>Your predictions will be saved automatically when you use the form. Check back to see your history!</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Records - Only show if there are records -->
+    {% if records and records|length > 0 %}
+    <div style="margin-top: 30px;">
+        <h3><i class="fas fa-history"></i> Your Prediction History</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student Name</th>
+                        <th>Study Hrs</th>
+                        <th>Attendance</th>
+                        <th>Assignment</th>
+                        <th>Previous</th>
+                        <th>Result</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records[:10] %}
+                    <tr>
+                        <td>#{{ record.id }}</td>
+                        <td><strong>{{ record.user if record.user else 'N/A' }}</strong></td>
+                        <td>{{ record.study }}</td>
+                        <td>{{ record.attendance }}%</td>
+                        <td>{{ record.assignment }}/100</td>
+                        <td>{{ record.previous }}%</td>
+                        <td><strong>{{ record.result }}%</strong></td>
+                        <td>
+                            {% if record.result >= 75 %}
+                                <span class="badge badge-excellent">Excellent</span>
+                            {% elif record.result >= 60 %}
+                                <span class="badge badge-good">Good</span>
+                            {% elif record.result >= 50 %}
+                                <span class="badge badge-average">Average</span>
+                            {% elif record.result >= 40 %}
+                                <span class="badge badge-below">Below Avg</span>
+                            {% else %}
+                                <span class="badge badge-risk">At Risk</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Navigation -->
+    <div class="nav-links">
+        <a href="/profile" class="nav-link"><i class="fas fa-user"></i> Profile</a>
+        {% if role == 'admin' %}
+        <a href="/report" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a>
+        {% endif %}
+        <a href="/logout" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</div>
+
+<!-- PDF Template -->
+<div id="pdf-template" style="display: none;">
+    <div class="pdf-export">
+        <div class="pdf-header">
+            <h1>Student Performance Prediction Report</h1>
+            <div class="institution">Tribhuvan University - Education Department</div>
+        </div>
+        <div class="pdf-meta">
+            <div><strong>Generated:</strong> <span id="pdf-date"></span></div>
+            <div><strong>Generated by:</strong> {{ session.get('user', 'N/A') }}</div>
+            <div><strong>Role:</strong> {{ session.get('role', 'N/A') }}</div>
+        </div>
+        <div id="pdf-content"></div>
+        <div class="pdf-footer">
+            <p>This is a computer-generated report. For academic use only.</p>
+        </div>
+    </div>
+</div>
+<script>
+// Save prediction as TXT
+function savePredictionTXT() {
+    const prediction = "{{ prediction|default('N/A') }}";
+    const study = "{{ request.form.get('study','N/A') }}";
+    const attendance = "{{ request.form.get('attendance','N/A') }}";
+    const assignment = "{{ request.form.get('assignment','N/A') }}";
+    const previous = "{{ request.form.get('previous','N/A') }}";
+    const date = new Date().toLocaleString();
+    const category = getPerformanceCategory(prediction);
+    const message = getPerformanceMessage(prediction);
+    const studentName = "{{ session.get('student_name', 'N/A') }}";
+    
+    const content = `STUDENT PERFORMANCE PREDICTION REPORT
+=====================================
+Institution: Tribhuvan University
+Department: Education
+Generated: ${date}
+Username: {{ session.get('user', 'N/A') }}
+Student Name: ${studentName}
+
+INPUT PARAMETERS:
+• Study Hours: ${study}
+• Attendance: ${attendance}%
+• Assignment Score: ${assignment}/100
+• Previous Marks: ${previous}%
+
+PREDICTION RESULT:
+• Final Predicted Score: ${prediction}%
+• Performance Category: ${category}
+
+RECOMMENDATION:
+${message}
+
+STUDY TIPS:
+${getStudyTips(prediction)}
+
+=====================================
+This is a computer-generated prediction. 
+For academic counseling purposes only.`;
+    
+    downloadFile(content, `Prediction_Report_${date.replace(/[/:, ]/g,'_')}.txt`, 'text/plain');
+}
+
+// Get study tips based on score
+function getStudyTips(score) {
+    score = parseFloat(score);
+    if (score >= 75) {
+        return "• Challenge yourself with advanced topics\n• Help peers who are struggling\n• Maintain your excellent study habits";
+    } else if (score >= 60) {
+        return "• Add 1-2 more study hours daily\n• Join study groups\n• Practice more problems";
+    } else if (score >= 50) {
+        return "• Create a structured study schedule\n• Ask teachers for help\n• Use online learning resources";
+    } else if (score >= 40) {
+        return "• Meet with your teacher for guidance\n• Study 4-5 hours daily\n• Focus on weak areas";
+    } else {
+        return "• Contact academic counselor immediately\n• Consider one-on-one tutoring\n• Set small achievable goals";
+    }
+}
+
+// Download bulk CSV
+function downloadBulkCSV() {
+    {% if bulk_data_with_names and bulk_data_with_names|length > 0 %}
+    const data = {{ bulk_data_with_names|tojson|safe }};
+    
+    const headers = ['Name', 'Study Hours', 'Attendance', 'Assignment', 'Previous Marks', 'Predicted Result', 'Status'];
+    const rows = [headers.join(',')];
+    
+    data.forEach(row => {
+        const status = getPerformanceCategory(row.prediction);
+        rows.push([
+            `"${row.name || 'N/A'}"`,
+            row.study_hours,
+            row.attendance,
+            row.assignment,
+            row.previous_marks,
+            row.prediction,
+            `"${status}"`
+        ].join(','));
+    });
+    
+    downloadFile(rows.join('\n'), `Bulk_Predictions_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
+    {% else %}
+    alert('No data to download');
+    {% endif %}
+}
+
+// Download bulk Excel
+function downloadBulkExcel() {
+    {% if bulk_data_with_names and bulk_data_with_names|length > 0 %}
+    const data = {{ bulk_data_with_names|tojson|safe }};
+    
+    let html = `
+        <html>
+        <head>
+            <title>Bulk Predictions Report</title>
+            <style>
+                body { font-family: Arial, sans-serif; }
+                h1 { color: #333; }
+                table { border-collapse: collapse; width: 100%; }
+                th { background: #4facfe; color: white; padding: 10px; }
+                td { padding: 8px; border: 1px solid #ddd; }
+            </style>
+        </head>
+        <body>
+            <h1>Student Performance Predictions</h1>
+            <p>Generated: ${new Date().toLocaleString()}</p>
+            <table border="1">
+                <tr>
+                    <th>Name</th><th>Study Hours</th><th>Attendance</th>
+                    <th>Assignment</th><th>Previous Marks</th><th>Prediction</th><th>Status</th>
+                </tr>
+    `;
+    
+    data.forEach(row => {
+        const status = getPerformanceCategory(row.prediction);
+        html += `
+             <tr>
+                <td>${row.name || 'N/A'}</td>
+                <td>${row.study_hours}</td>
+                <td>${row.attendance}%</td>
+                <td>${row.assignment}/100</td>
+                <td>${row.previous_marks}%</td>
+                <td><strong>${row.prediction}%</strong></td>
+                <td>${status}</td>
+             </tr>
+        `;
+    });
+    
+    html += '</table></body></html>';
+    downloadFile(html, `Bulk_Predictions_${new Date().toISOString().slice(0,10)}.xls`, 'application/vnd.ms-excel');
+    {% else %}
+    alert('No data to download');
+    {% endif %}
+}
+
+// Download bulk PDF
+function downloadBulkPDF() {
+    const element = document.getElementById('bulk-results');
+    if (element) {
+        const opt = {
+            margin: [0.5, 0.5, 0.5, 0.5],
+            filename: `Bulk_Predictions_${new Date().toISOString().slice(0,10)}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+}
+
+// Download single PDF
+function downloadProfessionalPDF(type) {
+    const template = document.getElementById('pdf-template').cloneNode(true);
+    template.style.display = 'block';
+    template.querySelector('#pdf-date').textContent = new Date().toLocaleString();
+    
+    let content = '';
+    if (type === 'single') {
+        content = generateSingleReportContent();
+    }
+    
+    template.querySelector('#pdf-content').innerHTML = content;
+    
+    const opt = {
+        margin: [0.5, 0.5, 0.5, 0.5],
+        filename: `Single_Prediction_${new Date().toISOString().slice(0,10)}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+    
+    html2pdf().set(opt).from(template).save();
+    setTimeout(() => template.remove(), 1000);
+}
+
+// Generate single report content
+function generateSingleReportContent() {
+    const prediction = "{{ prediction|default('N/A') }}";
+    const study = "{{ request.form.get('study','N/A') }}";
+    const attendance = "{{ request.form.get('attendance','N/A') }}";
+    const assignment = "{{ request.form.get('assignment','N/A') }}";
+    const previous = "{{ request.form.get('previous','N/A') }}";
+    const category = getPerformanceCategory(prediction);
+    const message = getPerformanceMessage(prediction);
+    const tips = getStudyTips(prediction).split('\n').map(tip => `<li>${tip.replace('• ', '')}</li>`).join('');
+    const studentName = "{{ session.get('student_name', 'N/A') }}";
+    
+    return `
+        <h3>Single Prediction Analysis</h3>
+        <p><strong>Student Name:</strong> ${studentName}</p>
+        <p><strong>Username:</strong> {{ session.get('user', 'N/A') }}</p>
+        <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+            <tr><td style="padding:10px; border:1px solid #ddd;"><strong>Study Hours:</strong></td>
+                <td style="padding:10px; border:1px solid #ddd;">${study}</td></tr>
+            <tr><td style="padding:10px; border:1px solid #ddd;"><strong>Attendance:</strong></td>
+                <td style="padding:10px; border:1px solid #ddd;">${attendance}%</td></tr>
+            <tr><td style="padding:10px; border:1px solid #ddd;"><strong>Assignment:</strong></td>
+                <td style="padding:10px; border:1px solid #ddd;">${assignment}/100</td></tr>
+            <tr><td style="padding:10px; border:1px solid #ddd;"><strong>Previous Marks:</strong></td>
+                <td style="padding:10px; border:1px solid #ddd;">${previous}%</td></tr>
+        </table>
+        
+        <div style="text-align: center; margin: 30px 0; padding: 30px; background: #e8f5ff; border-radius: 12px;">
+            <h2 style="color: #4facfe; font-size: 48px; margin-bottom: 10px;">${prediction}%</h2>
+            <p style="font-size: 18px; color: #1f2937; margin-bottom: 10px;">Category: <strong>${category}</strong></p>
+            <p style="font-size: 16px; color: #4b5563;">${message}</p>
+        </div>
+        
+        <div style="margin-top: 30px;">
+            <h4>Recommended Study Tips:</h4>
+            <ul style="margin-top: 10px;">
+                ${tips}
+            </ul>
+        </div>
+    `;
+}
+
+// Helper functions
+function getPerformanceCategory(score) {
+    score = parseFloat(score);
+    if (score >= 75) return 'Excellent';
+    if (score >= 60) return 'Good';
+    if (score >= 50) return 'Average';
+    if (score >= 40) return 'Below Average';
+    return 'At Risk';
+}
+
+function getPerformanceMessage(score) {
+    score = parseFloat(score);
+    if (score >= 75) return 'Excellent performance! You are well-prepared for examinations. Keep up the great work!';
+    if (score >= 60) return 'Good performance! You show solid understanding. With a little more effort, you can reach excellence.';
+    if (score >= 50) return 'Average performance. You have potential, but need to put in more focused effort to improve.';
+    if (score >= 40) return 'Below average performance. You need academic support and should consider intervention strategies.';
+    return 'You are at academic risk. Immediate action and counseling are strongly recommended.';
+}
+
+function downloadFile(content, filename, type) {
+    const blob = new Blob([content], { type });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(link.href), 100);
+}
+
+// Loading state for forms
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle single prediction form
+    const singleForm = document.getElementById('singlePredictionForm');
+    if (singleForm) {
+        singleForm.addEventListener('submit', function(e) {
+            const btn = this.querySelector('button[type="submit"]');
+            if (btn && !btn.disabled) {
+                btn.innerHTML = '<span class="spinner"></span> Processing...';
+                btn.disabled = true;
+                // Re-enable after 30 seconds (in case of network issues)
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fas fa-calculator"></i> Predict Result';
+                    btn.disabled = false;
+                }, 30000);
+            }
+        });
+    }
+    
+    // Handle bulk upload form
+    const bulkForm = document.getElementById('bulkUploadForm');
+    if (bulkForm) {
+        // Remove any existing submit listeners to prevent double submission
+        const newBulkForm = bulkForm.cloneNode(true);
+        bulkForm.parentNode.replaceChild(newBulkForm, bulkForm);
+        
+        newBulkForm.addEventListener('submit', function(e) {
+            const btn = this.querySelector('button[type="submit"]');
+            const fileInput = this.querySelector('input[type="file"]');
+            
+            // Check if file is selected
+            if (!fileInput.files || fileInput.files.length === 0) {
+                e.preventDefault();
+                alert('Please select a CSV file to upload');
+                return;
+            }
+            
+            if (btn && !btn.disabled) {
+                btn.innerHTML = '<span class="spinner"></span> Uploading...';
+                btn.disabled = true;
+                // Disable the button to prevent double submission
+                setTimeout(() => {
+                    // Don't re-enable here, let the page reload handle it
+                }, 1000);
+            }
+        });
+        
+        // Update file input reference
+        const newFileInput = newBulkForm.querySelector('input[type="file"]');
+        if (newFileInput) {
+            window.fileInput = newFileInput;
+        }
+    }
+});
+
+// File input click handler - Fixed to prevent double triggers
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    
+    if (uploadArea && fileInput) {
+        // Remove any existing click listeners to prevent duplicates
+        const newUploadArea = uploadArea.cloneNode(true);
+        uploadArea.parentNode.replaceChild(newUploadArea, uploadArea);
+        
+        newUploadArea.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            fileInput.click();
+        });
+        
+        // Handle drag and drop
+        newUploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.background = '#f0f5ff';
+        });
+        
+        newUploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.background = '#f8faff';
+        });
+        
+        newUploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.background = '#f8faff';
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                // Auto submit form when file is dropped
+                const form = document.getElementById('bulkUploadForm');
+                if (form) {
+                    // Use a small delay to ensure file is set
+                    setTimeout(() => {
+                        form.submit();
+                    }, 100);
+                }
+            }
+        });
+        
+        // Handle file input change
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                const form = document.getElementById('bulkUploadForm');
+                if (form) {
+                    // Optional: Auto-submit when file is selected
+                    // form.submit();
+                }
+            }
+        });
+    }
+});
+
+// Function to handle file selection and form submission
+function submitBulkForm() {
+    const form = document.getElementById('bulkUploadForm');
+    const fileInput = document.getElementById('fileInput');
+    
+    if (form && fileInput && fileInput.files && fileInput.files.length > 0) {
+        // Prevent double submission by checking if already submitting
+        if (form.hasAttribute('data-submitting')) {
+            return;
+        }
+        form.setAttribute('data-submitting', 'true');
+        form.submit();
+    }
+}
+</script>
+<!-- Print-only content -->
+<div class="print-only">
+    <div class="report-header">
+     
+        <h2>Student Performance Prediction Report</h2>
+        <p>Generated: <script>document.write(new Date().toLocaleString());</script></p>
+    </div>
+</div>
+
+</body>
+</html>

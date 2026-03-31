@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Segoe UI, sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+
+/* card */
+.card{
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(12px);
+    padding:40px;
+    border-radius:15px;
+    width:350px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    color:white;
+}
+
+/* title */
+h2{
+    margin-bottom:20px;
+}
+
+/* input & select */
+input, select{
+    width:100%;
+    padding:12px;
+    margin:12px 0;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+/* button */
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#ff7eb3;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#ff4fa3;
+}
+
+/* link */
+a{
+    display:block;
+    margin-top:15px;
+    color:white;
+    text-decoration:none;
+}
+
+a:hover{
+    text-decoration:underline;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>📝 Register</h2>
+
+<form method="POST">
+<input name="username" type="text" placeholder="Username" required>
+<input name="password" type="password" placeholder="Password" required>
+<select name="role" required>
+<option value="">Select Role</option>
+<option value="student">Student</option>
+<option value="teacher">Teacher</option>
+<option value="admin">Admin</option>
+</select>
+
+<button>Register</button>
+</form>
+
+<a href="/">⬅ Back to Login</a>
+</div>
+
+</body>
+</html>

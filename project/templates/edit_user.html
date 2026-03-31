@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Edit User</title>
+
+<style>
+body{
+    font-family:Segoe UI;
+    background:#f4f7fb;
+    padding:40px;
+}
+
+.card{
+    background:white;
+    max-width:500px;
+    margin:auto;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0 15px;
+    border-radius:6px;
+    border:1px solid #ddd;
+}
+
+button{
+    background:#4facfe;
+    color:white;
+    border:none;
+    padding:12px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+a{
+    display:block;
+    margin-top:15px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Edit User</h2>
+
+<form method="POST">
+    Username
+    <input type="text" name="username" value="{{user['username']}}" required>
+
+    Password
+    <input type="text" name="password" value="{{user['password']}}" required>
+
+    Role
+    <select name="role">
+        <option value="admin" {% if user['role']=="admin" %}selected{% endif %}>Admin</option>
+        <option value="teacher" {% if user['role']=="teacher" %}selected{% endif %}>Teacher</option>
+        <option value="student" {% if user['role']=="student" %}selected{% endif %}>Student</option>
+    </select>
+
+    <button type="submit">Update User</button>
+</form>
+
+<a href="/admin">⬅ Back to Admin</a>
+</div>
+
+</body>
+</html>
